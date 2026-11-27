@@ -1,0 +1,33 @@
+---
+page_title: "Provider: PIRS"
+description: |-
+  Manage PIRS (pirs.host) servers and SSH keys as code.
+---
+
+# PIRS Provider
+
+Manage servers at [PIRS](https://pirs.host) with Terraform. The provider uses the public API v1
+(`https://pirs.host/api/v1`). Orders are paid from the account balance; top the balance up in the panel first.
+
+## Authentication
+
+Create an API key in the panel (Settings, API keys). Use a **full access** key to create and delete servers;
+a read-only key is enough for the data sources. Pass it in the environment, never in a file:
+
+```shell
+export PIRS_API_KEY="pirs_..."
+```
+
+## Example
+
+{{ tffile "examples/provider/provider.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Limits of the API to know
+
+- A new server gets **every** SSH key of the account; there is no per-server key choice. Create `pirs_ssh_key` first and add it to `depends_on`.
+- Changing `plan`, `region` or `os` replaces the server; the API has no resize or in-place reinstall.
+- The API gives no root password; log in with an SSH key.
+- `pirs_firewall` works on cloud servers on PIRS hosts only.
+- Rate limit: 30 changes and 240 reads per minute per key.
