@@ -1,73 +1,68 @@
-# Terraform provider for PIRS
+# PIRS for Terraform
 
-Manage [PIRS](https://pirs.host) cloud servers as code: servers, SSH keys, projects, tags and the inbound firewall,
-on top of the public PIRS API v1 (`https://pirs.host/api/v1`).
+[Registry](https://registry.terraform.io/providers/pirs-host/pirs/latest/docs) · [Examples](examples/) · [Changelog](CHANGELOG.md) · [API](https://pirs.host/en/developers/) · [Ansible](https://github.com/pirs-host/ansible-collection-cloud)
 
-## Use
+Inspect an existing fleet, compare cloud plans by country and manage servers on [PIRS](https://pirs.host).
+
+## Your first plan
+
+Create a **read-only** key in [API → Keys](https://pirs.host/panel/#/api) and provide it through the
+`PIRS_API_KEY` environment variable. Save this as `main.tf` in an empty directory.
 
 ```hcl
 terraform {
   required_providers {
-    pirs = { source = "pirs-host/pirs" }
+    pirs = {
+      source  = "pirs-host/pirs"
+      version = "~> 0.2.0"
+    }
   }
 }
 
-provider "pirs" {}   # the API key comes from the PIRS_API_KEY environment variable
+# Set PIRS_API_KEY in your environment. A read-only key is enough.
+provider "pirs" {}
 
-resource "pirs_ssh_key" "me" {
-  name       = "laptop"
-  public_key = file("~/.ssh/id_ed25519.pub")
+data "pirs_servers" "running" {
+  status = "run"
 }
 
-resource "pirs_project" "shop" {
-  name = "shop"
+output "running_count" {
+  value = length(data.pirs_servers.running.servers)
 }
-
-resource "pirs_server" "web" {
-  plan       = "start"
-  region     = "nl"
-  os         = "debian"
-  name       = "web-1"
-  project_id = tonumber(pirs_project.shop.id)
-  tags       = ["web", "prod"]
-  depends_on = [pirs_ssh_key.me]   # account keys go onto every new server
-}
-
-resource "pirs_firewall" "web" {
-  server_id = pirs_server.web.id
-  policy    = "allowlist"
-  rule {
-    proto = "tcp"
-    ports = "22,80,443"
-  }
-}
-
-output "ip" { value = pirs_server.web.ip }
 ```
 
-Create the API key in the PIRS panel (Settings → API keys). A full-access key creates, changes and deletes; a read-only key
-is enough for the data sources. Keep it in the environment, never in a file:
-
-```sh
-export PIRS_API_KEY="pirs_..."
+```shell
+terraform init
+terraform plan
 ```
 
-Orders are paid from the account balance: top it up in the panel first. Changing `plan`, `region` or `os` replaces the
-server; `name`, `tags` and `project_id` change in place. `terraform import pirs_server.web <id>` works.
+Expect a `running_count` output, which can be zero. This example makes no changes.
+The [discovery example](examples/discovery/) adds a stock check for Germany and an ID-to-address map for machines tagged both `prod` and `web`.
 
-Full documentation: the Terraform Registry page of `pirs-host/pirs`, or [`docs/`](docs/) here. API reference:
-https://pirs.host/en/developers/
+## Work with existing infrastructure
 
-## Build and test
+| Task | Reference |
+| --- | --- |
+| Filter by project, region, plan, status or tags | [Servers](docs/data-sources/servers.md) |
+| Get available offers, units and traffic allowances | [Plans](docs/data-sources/plans.md) · [Regions](docs/data-sources/regions.md) |
+| Organize a fleet | [Project](docs/resources/project.md) · [Tags](docs/data-sources/tags.md) |
+| Adopt a server | [Server and import](docs/resources/server.md) |
+| Manage access | [SSH key](docs/resources/ssh_key.md) · [Firewall](docs/resources/firewall.md) |
 
-```sh
-go build -o terraform-provider-pirs .
-go test ./...                      # unit tests against a mock API
-```
+Use the stable server ID for automation. Display names can repeat. Empty filters return all non-deleted servers.
+For private addresses check each membership's `state` before connecting.
 
-Acceptance tests need a test PIRS API on a local address (`PIRS_ENDPOINT`, `PIRS_API_KEY`, `TF_ACC=1`) and refuse to run
-against production.
+## Apply deliberately
 
-## License
+The [complete example](examples/complete/) **orders two paid servers** when applied.
+A full-access key is required for writes. All account SSH keys are installed on new machines.
+Changes to `plan`, `region` or `os` replace the machine. Review `terraform plan` after importing and before applying.
+Keep saved plans and state private.
 
-MIT, see [LICENSE](LICENSE).
+## Development
+
+With Go and the Terraform CLI installed, run `make test`, `make lint` and `make docs`.
+Tests use an in-process API. Acceptance tests require a separate local test installation.
+Please include your provider and Terraform versions in issue reports and remove secrets, IPs and account details.
+
+[MIT license](LICENSE)

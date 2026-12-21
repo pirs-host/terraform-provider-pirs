@@ -1,33 +1,38 @@
 ---
 page_title: "Provider: PIRS"
 description: |-
-  Manage PIRS (pirs.host) servers and SSH keys as code.
+  Discover servers and regional prices. Manage cloud servers, projects, SSH keys and firewalls with the PIRS API.
 ---
 
 # PIRS Provider
 
-Manage servers at [PIRS](https://pirs.host) with Terraform. The provider uses the public API v1
-(`https://pirs.host/api/v1`). Orders are paid from the account balance; top the balance up in the panel first.
+## Start with a read-only plan
 
-## Authentication
-
-Create an API key in the panel (Settings, API keys). Use a **full access** key to create and delete servers;
-a read-only key is enough for the data sources. Pass it in the environment, never in a file:
-
-```shell
-export PIRS_API_KEY="pirs_..."
-```
-
-## Example
+In the [PIRS panel](https://pirs.host/panel/#/api), open **API → Keys**. Create a read-only key and
+set `PIRS_API_KEY` in the environment of the Terraform process. Save the following as `main.tf` in an
+empty directory. Run `terraform init` and `terraform plan`. This example reads your account without placing an order.
 
 {{ tffile "examples/provider/provider.tf" }}
 
+## Choose the workflow
+
+| Goal | Use |
+| --- | --- |
+| List existing machines, tags and private IPs | [pirs_servers](data-sources/servers) |
+| Compare monthly prices and stock | [pirs_plans](data-sources/plans) and [pirs_regions](data-sources/regions) |
+| Adopt a machine by ID | [pirs_server](resources/server) and `terraform import` |
+| Organize machines | [pirs_project](resources/project) and [pirs_tags](data-sources/tags) |
+| Set access before ordering | [pirs_ssh_key](resources/ssh_key) |
+| Manage inbound traffic | [pirs_firewall](resources/firewall) |
+
+## Before applying changes
+
+- Writes need a full-access key. New orders debit the account balance. Stock is checked again when ordering.
+- The API installs account SSH keys on new servers. To register a new key first, add it to the server's `depends_on`.
+- Changing `plan`, `region` or `os` replaces a server. Review the plan before applying, especially after import.
+- Server IDs are stable. Use them as map keys when names repeat. A `run` status alone does not guarantee SSH readiness.
+- State and saved plans can contain addresses, names and tags. Keep both in restricted storage.
+
 {{ .SchemaMarkdown | trimspace }}
 
-## Limits of the API to know
-
-- A new server gets **every** SSH key of the account; there is no per-server key choice. Create `pirs_ssh_key` first and add it to `depends_on`.
-- Changing `plan`, `region` or `os` replaces the server; the API has no resize or in-place reinstall.
-- The API gives no root password; log in with an SSH key.
-- `pirs_firewall` works on cloud servers on PIRS hosts only.
-- Rate limit: 30 changes and 240 reads per minute per key.
+[API reference](https://pirs.host/en/developers/) · [Examples](https://github.com/pirs-host/terraform-provider-pirs/tree/main/examples)

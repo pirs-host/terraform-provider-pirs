@@ -84,6 +84,12 @@ func (m *mockAPI) handle(w http.ResponseWriter, r *http.Request) {
 				map[string]any{"id": "c500", "line": "channel", "name": "Channel 500", "cpu": 1, "ram_gb": 1, "disk_gb": "2x960 GB", "port_mbit": 500, "terms": []int{1},
 					"regions": map[string]any{"de": map[string]any{"name": "Germany", "price_month": 649, "traffic_tb_month": nil, "in_stock": true}}},
 			}})
+	case r.Method == "GET" && p == "/servers":
+		servers := []map[string]any{}
+		for _, s := range m.servers {
+			servers = append(servers, m.public(s))
+		}
+		m.ok(w, map[string]any{"servers": servers})
 	case r.Method == "POST" && p == "/servers":
 		m.posts++
 		if k := r.Header.Get("Idempotency-Key"); k != "" {

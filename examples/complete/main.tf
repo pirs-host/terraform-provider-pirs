@@ -1,7 +1,16 @@
+terraform {
+  required_providers {
+    pirs = {
+      source  = "pirs-host/pirs"
+      version = "~> 0.2.0"
+    }
+  }
+}
+
 # SSH keys of the account go onto every new server, so create them first.
 resource "pirs_ssh_key" "deploy" {
   name       = "deploy"
-  public_key = file("~/.ssh/id_ed25519.pub")
+  public_key = file(pathexpand("~/.ssh/id_ed25519.pub"))
 }
 
 data "pirs_plans" "cloud" {

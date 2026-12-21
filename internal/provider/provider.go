@@ -42,7 +42,7 @@ func (p *pirsProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp 
 			"api_key": schema.StringAttribute{
 				Optional:    true,
 				Sensitive:   true,
-				Description: "API key from the PIRS panel (Settings → API keys); a full-access key to create or delete resources. Prefer the `PIRS_API_KEY` environment variable over writing it in a file.",
+				Description: "API key from the PIRS panel (API → Keys); a full-access key to create or delete resources. Prefer the `PIRS_API_KEY` environment variable over writing it in a file.",
 			},
 			"endpoint": schema.StringAttribute{
 				Optional:    true,
@@ -70,7 +70,7 @@ func (p *pirsProvider) Configure(ctx context.Context, req provider.ConfigureRequ
 	key = strings.TrimSpace(key)
 	if key == "" {
 		resp.Diagnostics.AddError("Missing API key",
-			"Set the PIRS_API_KEY environment variable (or the api_key provider argument). Create a key in the PIRS panel: Settings, API keys.")
+			"Set the PIRS_API_KEY environment variable (or the api_key provider argument). Create a key in the PIRS panel: API, Keys.")
 		return
 	}
 	if !strings.HasPrefix(key, "pirs_") {
@@ -95,7 +95,7 @@ func (p *pirsProvider) Resources(context.Context) []func() resource.Resource {
 }
 
 func (p *pirsProvider) DataSources(context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{NewPlansDataSource, NewRegionsDataSource, NewTagsDataSource}
+	return []func() datasource.DataSource{NewPlansDataSource, NewRegionsDataSource, NewTagsDataSource, NewServersDataSource}
 }
 
 // clientFrom takes the configured client out of ProviderData (nil before Configure ran).

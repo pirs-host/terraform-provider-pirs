@@ -46,6 +46,8 @@ type planModel struct {
 }
 
 type plansModel struct {
+	Region   types.String      `tfsdk:"region"`
+	InStock  types.Bool        `tfsdk:"in_stock"`
 	ID       types.String      `tfsdk:"id"`
 	Line     types.String      `tfsdk:"line"`
 	Currency types.String      `tfsdk:"currency"`
@@ -63,6 +65,8 @@ func (d *plansDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 		Description: "Plans with prices by region and stock, and the operating systems that can be ordered. Prices are in the account's units.",
 		Attributes: map[string]schema.Attribute{
 			"id":       schema.StringAttribute{Computed: true, Description: "Always `plans`."},
+			"region":   schema.StringAttribute{Optional: true, Description: "Only return this region and plans that offer it."},
+			"in_stock": schema.BoolAttribute{Optional: true, Description: "Filter region offers by availability. Omit to show all. Availability can change before ordering."},
 			"line":     schema.StringAttribute{Optional: true, Description: "Keep only this product line: `regular` (cloud), `channel`, `game`, `dedicated`."},
 			"currency": schema.StringAttribute{Computed: true, Description: "Account currency, `RUB` or `USD`."},
 			"units":    schema.StringAttribute{Computed: true, Description: "`rubles` or `cents`: the unit of every price."},
@@ -132,6 +136,9 @@ func (d *plansDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 		}
 		for _, r := range sortedRegions(pl.Regions) {
 			rp := pl.Regions[r]
+			if (!cfg.Region.IsNull() && r != cfg.Region.ValueString()) || (!cfg.InStock.IsNull() && rp.InStock != cfg.InStock.ValueBool()) {
+				continue
+			}
 			rm := regionPriceModel{Region: types.StringValue(r), Name: types.StringValue(rp.Name), PriceMonth: types.Int64Value(int64(rp.PriceMonth)),
 				TrafficTBMonth: types.Int64Null(), InStock: types.BoolValue(rp.InStock)}
 			if rp.TrafficTBMonth != nil {
@@ -139,7 +146,9 @@ func (d *plansDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 			}
 			m.Regions = append(m.Regions, rm)
 		}
-		cfg.Plans = append(cfg.Plans, m)
+		if len(m.Regions) > 0 || (cfg.Region.IsNull() && cfg.InStock.IsNull()) {
+			cfg.Plans = append(cfg.Plans, m)
+		}
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &cfg)...)
 }

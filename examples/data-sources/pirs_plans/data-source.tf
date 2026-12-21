@@ -1,7 +1,13 @@
-data "pirs_plans" "cloud" {
-  line = "regular"
+data "pirs_plans" "available" {
+  line     = "regular"
+  region   = "de"
+  in_stock = true
 }
 
-output "start_prices" {
-  value = [for r in one([for p in data.pirs_plans.cloud.plans : p if p.id == "start"]).regions : "${r.region}: ${r.price_month}"]
+output "monthly_prices" {
+  value = {
+    currency = data.pirs_plans.available.currency
+    units    = data.pirs_plans.available.units
+    prices   = { for p in data.pirs_plans.available.plans : p.id => p.regions[0].price_month }
+  }
 }

@@ -51,7 +51,7 @@ type APIError struct {
 }
 
 var messages = map[string]string{
-	"auth":                 "the API key was not accepted (wrong, revoked, or the account is blocked); create a new key in the PIRS panel, Settings, API keys",
+	"auth":                 "the API key was not accepted (wrong, revoked, or the account is blocked); create a new key in the PIRS panel, API, Keys",
 	"read_only":            "this API key is read-only; create a key with full access to create, change or delete resources",
 	"forbidden_role":       "the team member who created this key may not do this; use a key of the account owner or a member with a wider role",
 	"too_many":             "rate limit reached (30 changes or 240 reads per minute per key); retry later",
@@ -219,26 +219,27 @@ func (i *Int) UnmarshalJSON(b []byte) error {
 }
 
 type Server struct {
-	ID            string   `json:"id"`
-	Name          string   `json:"name"`
-	Plan          string   `json:"plan"`
-	PlanName      string   `json:"plan_name"`
-	CPU           Int      `json:"cpu"`
-	RAM           Int      `json:"ram"`
-	Disk          Int      `json:"disk"`
-	OS            string   `json:"os"`
-	OSName        string   `json:"os_name"`
-	IP            string   `json:"ip"`
-	Status        string   `json:"status"`
-	Created       string   `json:"created"`
-	PaidUntil     string   `json:"paid_until"`
-	AutoRenew     bool     `json:"auto_renew"`
-	Price         Int      `json:"price"`
-	SuspendReason *string  `json:"suspend_reason"`
-	Region        string   `json:"region"`
-	Subdomain     *string  `json:"subdomain"`
-	Project       *Project `json:"project"`
-	Tags          []string `json:"tags"`
+	Networks      []Membership `json:"networks"`
+	ID            string       `json:"id"`
+	Name          string       `json:"name"`
+	Plan          string       `json:"plan"`
+	PlanName      string       `json:"plan_name"`
+	CPU           Int          `json:"cpu"`
+	RAM           Int          `json:"ram"`
+	Disk          Int          `json:"disk"`
+	OS            string       `json:"os"`
+	OSName        string       `json:"os_name"`
+	IP            string       `json:"ip"`
+	Status        string       `json:"status"`
+	Created       string       `json:"created"`
+	PaidUntil     string       `json:"paid_until"`
+	AutoRenew     bool         `json:"auto_renew"`
+	Price         Int          `json:"price"`
+	SuspendReason *string      `json:"suspend_reason"`
+	Region        string       `json:"region"`
+	Subdomain     *string      `json:"subdomain"`
+	Project       *Project     `json:"project"`
+	Tags          []string     `json:"tags"`
 }
 
 type Project struct {
