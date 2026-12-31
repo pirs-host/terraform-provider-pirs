@@ -101,7 +101,7 @@ func (r *serverResource) Schema(ctx context.Context, _ resource.SchemaRequest, r
 				Validators:    []validator.String{stringvalidator.LengthBetween(1, 16)},
 			},
 			"region": schema.StringAttribute{
-				Optional: true, Computed: true, Description: "Country code, for example `de`, `pl`, `nl`, `fr`; see the `pirs_regions` data source. Default: the API picks one.",
+				Optional: true, Computed: true, Description: "Country code, for example `de`, `fr`, `fi`, `nl`, `pl`; see the `pirs_regions` data source. Default: the API picks one.",
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplaceIfConfigured(), stringplanmodifier.UseStateForUnknown()},
 				Validators:    []validator.String{stringvalidator.LengthBetween(1, 8)},
 			},

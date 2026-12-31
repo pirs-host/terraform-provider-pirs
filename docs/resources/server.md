@@ -45,7 +45,7 @@ output "web_ip" {
 - `name` (String) Server name, up to 24 characters of letters, digits, `-`, `_`, `.` (the API drops other characters). Changed in place. Default: `server-N`.
 - `os` (String) Operating system key, for example `ubuntu`, `debian`; the keys are in `pirs_plans.systems`. Default: `ubuntu`.
 - `project_id` (Number) Id of a `pirs_project` the server belongs to. Changed in place; remove the argument to take the server out of its project.
-- `region` (String) Country code, for example `de`, `pl`, `nl`, `fr`; see the `pirs_regions` data source. Default: the API picks one.
+- `region` (String) Country code, for example `de`, `fr`, `fi`, `nl`, `pl`; see the `pirs_regions` data source. Default: the API picks one.
 - `tags` (Set of String) Free-form tags, up to 10, changed in place. Each tag is kept as the API stores it: lower case, letters, digits and `_ . : / -`, up to 32 characters, not starting or ending with `.:/-_`. `tags = []` removes all.
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
 - `wait_until_running` (Boolean) Wait until the status is `run` before finishing the creation (bounded by `timeouts.create`). Default `true`.
